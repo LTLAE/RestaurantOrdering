@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:latest
+    container_name: RestaurantOrdering-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Ja^a5crip7isEV|L
+      MYSQL_DATABASE: RestaurantOrder
+      MYSQL_USER: backend
+      MYSQL_PASSWORD: Back3nd@LTLAE
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "backend", "-pBack3nd@LTLAE"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+      start_period: 40s
+
+  backend:
+    build: .
+    container_name: RestaurantOrdering-Backend
+    environment:
+      DB_HOST: "mysql"
+      DB_USER: "backend"
+      DB_PASSWORD: "Back3nd@LTLAE"
+      DB_NAME: "RestaurantOrder"
+    ports:
+      - "5000:5000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped

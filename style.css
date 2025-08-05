@@ -1,0 +1,612 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f9f9f9;
+  margin: 0;
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+button {
+  padding: 8px 16px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+main {
+  margin-top: 20px;
+}
+
+.hidden {
+  display: none;
+}
+
+.menu-item, .order-item, .menu-edit-item {
+  border: 1px solid #ccc;
+  background: #fff;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+}
+
+/* 菜品项目内容布局 */
+.menu-item-content {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.menu-item-details {
+  flex: 1;
+}
+
+.menu-item-header {
+  margin-bottom: 8px;
+}
+
+/* 菜品图片样式 */
+.dish-image-container {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #e9ecef;
+  transition: border-color 0.2s ease;
+}
+
+.dish-image-container:hover {
+  border-color: #007bff;
+}
+
+.dish-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 大图查看样式 */
+.image-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  cursor: pointer;
+}
+
+.image-overlay.show {
+  opacity: 1;
+}
+
+.large-image-container {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  cursor: default;
+}
+
+.large-image {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+.large-image-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.close-large-image {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.close-large-image:hover {
+  background: #c82333;
+}
+
+.menu-item button {
+  margin-left: 10px;
+}
+
+/* 搜索框样式 */
+.search-container {
+  margin-bottom: 20px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 5px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+/* 订单表头样式 */
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #e9ecef;
+  border-radius: 5px;
+  font-weight: bold;
+  color: #495057;
+}
+
+/* 订单项目Flexbox样式 */
+.order-item-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #f9f9f9;
+}
+
+.order-item-name {
+  flex: 2;
+  font-weight: bold;
+}
+
+.order-item-quantity {
+  flex: 1;
+  text-align: center;
+}
+
+.order-item-price {
+  flex: 1;
+  text-align: center;
+}
+
+.order-item-total {
+  flex: 1;
+  text-align: right;
+  font-weight: bold;
+}
+
+/* 订单总计样式 */
+.order-total {
+  margin-top: 15px;
+  padding: 10px;
+  background: #e9ecef;
+  border-radius: 5px;
+  text-align: right;
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+/* 菜单管理按钮组 */
+.management-buttons {
+  margin-bottom: 20px;
+}
+
+.management-buttons button {
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+
+.btn-primary {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: black;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-success {
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-danger {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* 新增菜品表单 */
+.new-menu-item {
+  background: #f0f8ff;
+  border: 2px solid #007bff;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.form-row input {
+  flex: 1;
+}
+
+.form-row input[type="number"] {
+  width: 120px;
+  flex: none;
+}
+
+.form-row .category-input {
+  width: 150px;
+  flex: none;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.validation-error {
+  color: red;
+  font-size: 0.9em;
+  display: none;
+}
+
+/* 菜单编辑项目 */
+.menu-edit-item {
+  position: relative;
+}
+
+.menu-edit-header {
+  margin-bottom: 5px;
+}
+
+.menu-edit-header-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #e9ecef;
+  border-radius: 5px;
+  font-weight: bold;
+  color: #495057;
+  margin-bottom: 10px;
+}
+
+.menu-edit-header-spacer {
+  width: 30px;
+}
+
+.menu-edit-header-name {
+  flex: 1;
+}
+
+.menu-edit-header-price {
+  width: 120px;
+  text-align: center;
+}
+
+.menu-edit-header-description {
+  flex: 1;
+}
+
+.menu-edit-header-category {
+  width: 150px;
+  text-align: center;
+}
+
+.menu-edit-header-soldout {
+  width: 60px;
+  text-align: center;
+}
+
+.menu-edit-inputs {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.menu-edit-inputs input[readonly] {
+  background: #f8f9fa;
+}
+
+.menu-edit-inputs input:not([readonly]) {
+  background: white;
+}
+
+.menu-edit-name-input {
+  flex: 1;
+}
+
+.menu-edit-price-input {
+  width: 120px;
+}
+
+.menu-edit-description-input {
+  flex: 1;
+}
+
+.menu-edit-category-input {
+  width: 150px;
+}
+
+.menu-edit-soldout-label {
+  width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 搜索结果计数 */
+.search-results-count {
+  text-align: center;
+  margin: 10px 0;
+  color: #666;
+  font-size: 14px;
+  padding: 10px;
+  background: #e9ecef;
+  border-radius: 5px;
+}
+
+/* 无搜索结果 */
+.no-results {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+/* 高亮样式 */
+mark.highlight-direct {
+  background: #ffeb3b;
+  color: #000;
+}
+
+mark.highlight-pinyin {
+  background: #e1f5fe;
+  color: #000;
+  border: 1px solid #03a9f4;
+}
+
+mark.highlight-initial {
+  background: #f3e5f5;
+  color: #000;
+  border: 1px solid #9c27b0;
+}
+
+/* 完成订单按钮 */
+.complete-order-button {
+  margin-top: 20px;
+}
+
+.complete-order-button button {
+  width: 100%;
+  padding: 15px 30px;
+  font-size: 16px;
+}
+
+/* 搜索高亮输入框 */
+.search-highlighted {
+  background-color: #fff3cd !important;
+  border-color: #ffc107 !important;
+}
+
+/* 错误消息 */
+.error-message {
+  color: red;
+  text-align: center;
+  padding: 20px;
+}
+
+/* 图片上传样式 */
+.image-upload-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  padding: 10px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  text-align: center;
+  transition: border-color 0.2s ease;
+  background: #fafafa;
+}
+
+.image-upload-label:hover {
+  border-color: #007bff;
+  background: #f0f8ff;
+}
+
+.image-upload-input {
+  display: none;
+}
+
+.image-preview-container, .edit-image-preview-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9f9f9;
+}
+
+.image-preview, .edit-image-preview {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+
+.clear-preview-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(220, 53, 69, 0.8);
+  color: white;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.clear-preview-btn:hover {
+  background: rgba(220, 53, 69, 1);
+}
+
+.edit-image-section {
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+/* =================== 模板样式 =================== */
+.new-item-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.form-row input {
+  flex: 1;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.menu-edit-item-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dish-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dish-category {
+  color: #888;
+  font-size: 0.8em;
+}
+
+.dish-sold-out {
+  color: red;
+  display: none;
+}
+
+.dish-sold-out.visible {
+  display: block;
+}
+
+.dish-description {
+  color: #666;
+  font-size: 0.9em;
+}
+
+/* 搜索结果计数样式 */
+.search-results-count {
+  margin: 10px 0;
+  padding: 8px;
+  background: #e3f2fd;
+  border-radius: 4px;
+  font-weight: bold;
+  color: #1976d2;
+}
+
+/* 无结果提示样式 */
+.no-results {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 20px;
+}
+
+/* 错误信息样式 */
+.error-message {
+  color: #d32f2f;
+  text-align: center;
+  padding: 20px;
+  background: #ffebee;
+  border-radius: 4px;
+  margin: 10px 0;
+}

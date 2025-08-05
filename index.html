@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>CC今天吃什么</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // 在开发模式下显示API地址，便于调试
+    window.addEventListener('load', () => {
+      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        console.log('Production mode detected. API Base URL will be:', `http://${window.location.hostname}:5000`);
+      }
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1>吃什么呢٩(ˊ࿀ˋ⋆)و</h1>
+    <button id="toggle-view">后厨</button>
+  </header>
+
+  <!-- 顾客页面 -->
+  <main id="customer-page">
+    <h2>菜单</h2>
+    <div id="menu-list"></div>
+    
+    <h2>当前订单</h2>
+    <div id="customer-order-list"></div>
+  </main>
+
+  <!-- 后厨页面 -->
+  <main id="kitchen-page" class="hidden">
+    <h2>当前订单</h2>
+    <div id="order-list"></div>
+
+    <h2>菜单管理</h2>
+    <div id="menu-editor"></div>
+  </main>
+
+  <!-- HTML模板 -->
+  <div id="templates" class="hidden">
+    <!-- 搜索框模板 -->
+    <template id="search-container-template">
+      <div class="search-container">
+        <input type="text" class="search-input" placeholder="Search" />
+      </div>
+    </template>
+
+    <!-- 菜品项目模板 -->
+    <template id="menu-item-template">
+      <div class="menu-item">
+        <div class="menu-item-content">
+          <div class="dish-image-container">
+            <img class="dish-image" alt="" />
+          </div>
+          <div class="menu-item-details">
+            <div class="menu-item-header">
+              <strong class="dish-name"></strong> - <span class="dish-price"></span>
+            </div>
+            <p class="dish-description"></p>
+            <p class="dish-category"></p>
+            <p class="dish-sold-out">已售完</p>
+            <div class="dish-controls">
+              <button class="btn-remove">-</button>
+              <span class="dish-quantity">数量: 0</span>
+              <button class="btn-add">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 订单项目模板 -->
+    <template id="order-item-template">
+      <div class="order-item order-item-flex">
+        <div class="order-item-name"></div>
+        <div class="order-item-quantity"></div>
+        <div class="order-item-price"></div>
+        <div class="order-item-total"></div>
+      </div>
+    </template>
+
+    <!-- 订单头部模板 -->
+    <template id="order-header-template">
+      <div class="order-header">
+        <div style="flex: 2;">菜品名称</div>
+        <div style="flex: 1; text-align: center;">数量</div>
+        <div style="flex: 1; text-align: center;">单价</div>
+        <div style="flex: 1; text-align: right;">小计</div>
+      </div>
+    </template>
+
+    <!-- 管理按钮模板 -->
+    <template id="management-buttons-template">
+      <div class="management-buttons">
+        <button class="btn-primary" onclick="addNewMenuItem()">+ 添加新菜品</button>
+        <button id="edit-mode-btn" class="btn-warning" onclick="toggleEditMode()">编辑菜品</button>
+        <button id="delete-mode-btn" class="btn-secondary" onclick="toggleDeleteMode()">- 删除菜品</button>
+      </div>
+    </template>
+
+    <!-- 菜单编辑头部模板 -->
+    <template id="menu-edit-header-template">
+      <div class="menu-edit-header">
+        <div class="menu-edit-header-content">
+          <div class="menu-edit-header-spacer"></div>
+          <div class="menu-edit-header-name">菜品名称</div>
+          <div class="menu-edit-header-price">价格</div>
+          <div class="menu-edit-header-description">描述</div>
+          <div class="menu-edit-header-category">分类</div>
+          <div class="menu-edit-header-soldout">售完</div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 菜单编辑项目模板 -->
+    <template id="menu-edit-item-template">
+      <div class="menu-edit-item">
+        <div class="menu-edit-item-content">
+          <input type="checkbox" class="delete-checkbox" style="display: none;" />
+          <input type="checkbox" class="edit-checkbox" style="display: none;" />
+          <div class="menu-edit-inputs">
+            <input class="dish-name-input menu-edit-name-input" readonly />
+            <input class="dish-price-input menu-edit-price-input" type="number" readonly />
+            <input class="dish-description-input menu-edit-description-input" placeholder="菜品描述" readonly />
+            <input class="dish-category-input menu-edit-category-input" placeholder="菜品分类" readonly />
+            <label class="menu-edit-soldout-label">
+              <input class="dish-soldout-input" type="checkbox" disabled />
+              售完
+            </label>
+          </div>
+        </div>
+        <div class="edit-image-section" style="display: none; margin-top: 10px;">
+          <label class="image-upload-label">
+            <span>更换菜品图片 (可选, JPG/PNG格式)</span>
+            <input type="file" accept="image/jpeg,image/png,image/jpg" class="edit-image-input" />
+          </label>
+          <div class="edit-image-preview-container" style="display: none;">
+            <img class="edit-image-preview" />
+            <button type="button" class="clear-preview-btn">×</button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 新菜品添加表单模板 -->
+    <template id="new-menu-item-template">
+      <div class="menu-edit-item new-menu-item">
+        <div class="new-item-form">
+          <div class="form-row">
+            <input id="new-dish-name" placeholder="菜品名称 (必填, 最多50字符)" maxlength="50" />
+            <input id="new-dish-price" type="number" placeholder="价格 (必填)" step="0.01" min="0" />
+          </div>
+          <div class="form-row">
+            <input id="new-dish-description" placeholder="菜品描述 (最多200字符)" maxlength="200" />
+            <input id="new-dish-category" placeholder="菜品分类 (最多50字符)" class="category-input" maxlength="50" />
+          </div>
+          <div class="form-row">
+            <label for="new-dish-image" class="image-upload-label">
+              <span>上传菜品图片 (可选, JPG/PNG格式)</span>
+              <input id="new-dish-image" type="file" accept="image/jpeg,image/png,image/jpg" class="image-upload-input" />
+            </label>
+            <div id="new-dish-image-preview" class="image-preview-container" style="display: none;">
+              <img id="new-dish-image-preview-img" class="image-preview" />
+              <button type="button" onclick="clearImagePreview('new')" class="clear-preview-btn">×</button>
+            </div>
+          </div>
+          <div class="form-buttons">
+            <label>
+              <input id="new-dish-sold-out" type="checkbox" />
+              售完
+            </label>
+            <button onclick="confirmAddMenuItem()" class="btn-success">确认添加</button>
+            <button onclick="cancelAddMenuItem()" class="btn-danger">取消</button>
+          </div>
+          <div id="validation-error" class="validation-error"></div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 大图查看模板 -->
+    <template id="large-image-template">
+      <div class="image-overlay">
+        <div class="large-image-container">
+          <button class="close-large-image">×</button>
+          <div class="large-image-title"></div>
+          <img class="large-image" />
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <script src="templates.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
