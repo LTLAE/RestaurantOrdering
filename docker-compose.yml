@@ -12,25 +12,26 @@ services:
     ports:
       - "3306:3306"
     volumes:
+      - mysql_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "backend", "-pBack3nd@LTLAE"]
-      timeout: 20s
-      retries: 10
-      interval: 10s
-      start_period: 40s
 
   backend:
-    build: .
+    build:
+      context: .
+      target: runtime
     container_name: RestaurantOrdering-Backend
     environment:
       DB_HOST: "mysql"
       DB_USER: "backend"
       DB_PASSWORD: "Back3nd@LTLAE"
       DB_NAME: "RestaurantOrder"
+      SERVER_ADDR: "http://your-server-address:5000"  # put your server addr here
     ports:
-      - "5000:5000"
+      - "5000:5000" # change if you want
     depends_on:
-      mysql:
-        condition: service_healthy
-    restart: unless-stopped
+      - mysql
+    volumes:
+      - ./dish_images:/app/dish_images
+
+volumes:
+  mysql_data:

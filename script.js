@@ -194,8 +194,8 @@ let isKitchenView = false;
 
 // Global table configuration
 const TABLE_ID = 1; // This is temporary
-// 动态获取API基础URL
-// 优先级：环境变量 > 动态检测 > 默认localhost
+
+// 动态获取API基础URL的函数
 const getApiBaseUrl = () => {
     // 如果有环境变量设置（可通过window全局变量注入）
     if (window.API_BASE_URL) {
@@ -206,14 +206,44 @@ const getApiBaseUrl = () => {
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         return 'http://127.0.0.1:5000';
     } else {
-        // 使用与当前页面相同的协议
+        // 使用与当前页面相同的协议和主机，但尝试从后端获取正确的端口
         const protocol = window.location.protocol;
-        return `${protocol}//${window.location.hostname}:5000`;
+        const hostname = window.location.hostname;
+        
+        // 首先尝试当前页面的端口（如果有的话）
+        if (window.location.port) {
+            return `${protocol}//${hostname}:${window.location.port}`;
+        }
+        
+        // 如果没有端口，根据协议使用默认端口
+        const defaultPort = protocol === 'https:' ? '443' : '80';
+        return `${protocol}//${hostname}:${defaultPort}`;
     }
 };
 
-const API_BASE_URL = getApiBaseUrl(); // API基础URL
-console.log('Using API Base URL:', API_BASE_URL); // 调试信息
+// 初始化API基础URL（可能会被动态更新）
+let API_BASE_URL = getApiBaseUrl();
+
+// 从后端获取配置信息并更新API_BASE_URL
+const initializeConfig = async () => {
+    try {
+        // 使用初始URL尝试获取配置
+        const response = await fetch(`${API_BASE_URL}/get_config`);
+        if (response.ok) {
+            const config = await response.json();
+            if (config.api_base_url) {
+                API_BASE_URL = config.api_base_url;
+                console.log('Updated API Base URL from backend config:', API_BASE_URL);
+                return true;
+            }
+        }
+    } catch (error) {
+        console.warn('Failed to fetch config from backend, using default URL:', error);
+    }
+    
+    console.log('Using default API Base URL:', API_BASE_URL);
+    return false;
+};
 
 let backendMenu = []; // Store menu from backend
 let backendMenuEditor = []; // Store menu from backend for editor
@@ -1298,6 +1328,19 @@ window.closeLargeImage = function() {
   }
 }
 
-// 初始化
-renderMenu();
-renderCustomerOrders();
+// 初始化应用
+const initializeApp = async () => {
+    // 先获取后端配置
+    await initializeConfig();
+    
+    // 然后初始化页面
+    renderMenu();
+    renderCustomerOrders();
+};
+
+// 页面加载完成后初始化
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+    initializeApp();
+}

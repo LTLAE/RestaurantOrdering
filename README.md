@@ -15,17 +15,17 @@ Tails built this project in 6 hours and 2 more hours to deal with compatibility 
 
 ## Build and Run
 ### With Docker
-Get our code to your device, download zipped or clone as you like.  
-Get docker and docker-compose.  
-```
-docker-compose up -d
-```
+1. Get our code to your device, download zipped or clone as you like.  
+2. Get docker and docker-compose.  
+3. Fill your server address in docker-compose.yml/services/backend/environment/SERVER_ADDR.
+4. `docker-compose up -d`
+
 The website would be available at `http://localhost:5000`.
 
 ### I just want to have fun
-Get our code to your device, download zipped or clone as you like.  
-You know what to do and run  
-```
-python main.py
-```
+1. Get our code to your device, download zipped or clone as you like.  
+2. Open main.py, change TEST_ENV to True.  
+3. Install requirements.  
+4. `python main.py`  
+
 Then go to `http://localhost:5000` in your browser.

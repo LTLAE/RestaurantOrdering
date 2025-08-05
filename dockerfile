@@ -1,18 +1,34 @@
-FROM python:3.9-slim
+# Stage 1: Build dependencies
+FROM python:3.9-slim as dependencies
 
 WORKDIR /app
 
-# copy everything into .app
-COPY . /app
+# Copy only requirements first for better caching
+COPY requirements.txt .
 
-# install requirements
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# environment variable
-ENV PYTHONUNBUFFERED 1
+# Stage 2: Runtime
+FROM python:3.9-slim as runtime
 
-# expose ports
+WORKDIR /app
+
+# Copy installed packages from dependencies stage
+COPY --from=dependencies /usr/local/lib/python3.9/site-packages /usr/local/lib/python3.9/site-packages
+COPY --from=dependencies /usr/local/bin /usr/local/bin
+
+# Copy application code
+COPY . /app
+
+# Create dish_images directory
+RUN mkdir -p dish_images
+
+# Environment variable
+ENV PYTHONUNBUFFERED=1
+
+# Expose ports
 EXPOSE 5000
 
-# run when start
+# Run when start
 CMD ["python", "main.py"]

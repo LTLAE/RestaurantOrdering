@@ -29,7 +29,6 @@ else:
 
 
 def get_db_connection():
-    """创建数据库连接，配置正确的字符集"""
     return mysql.connector.connect(
         host=db_host,
         user=db_user,

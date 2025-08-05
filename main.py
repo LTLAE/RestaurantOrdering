@@ -5,9 +5,17 @@ import os
 from PIL import Image
 
 app = Flask(__name__, static_folder='.', static_url_path='/', template_folder='.')
-CORS(app)
 
 TEST_ENV = False
+if TEST_ENV:
+    CORS(app)
+else:
+    print("Allowed origins: ", os.getenv("SERVER_ADDR"))
+    CORS(app, resources={r"/*": {
+        "origins": os.getenv("SERVER_ADDR"),
+        "methods": ["GET", "POST", "OPTIONS"],
+        "allow_headers": ["Content-Type"]
+    }})
 
 
 @app.route('/')
@@ -113,6 +121,21 @@ def flask_check_out():
     table = request.args.get('table')
     db_update_order(table, "clear", None)
     return jsonify({"status": "success", "table": table, "operation": "clear"})
+
+@app.route('/get_config')
+def flask_get_config():
+    # pass SERVER_ADDR to frontend to satisfy CORS policy
+    server_addr = os.getenv("SERVER_ADDR")
+    if not server_addr:
+        scheme = request.scheme  # http / https
+        host = request.host  # url:port
+        server_addr = f"{scheme}://{host}"
+    
+    config = {
+        "api_base_url": server_addr,
+        "version": "1.0.0"
+    }
+    return jsonify(config)
 
 
 if __name__ == '__main__':
